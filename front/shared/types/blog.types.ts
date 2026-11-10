@@ -41,7 +41,6 @@ export interface IFormDataPostContent {
 	order: number;
 }
 
-// date и tags форма не отправляет: дату публикации ставит сервер
 export interface IFormDataPost {
 	id?: string;
 	slug: string;

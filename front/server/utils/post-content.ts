@@ -6,12 +6,20 @@ interface IPostContentCreate {
 	order: number;
 }
 
+// Дату считаем по Москве, как и крон автопостов: контейнер живёт в UTC,
+// и ночью по Москве там ещё вчерашний день. en-CA даёт YYYY-MM-DD
 export function todayDateString(): string {
-	const now = new Date();
-	const month = `${now.getMonth() + 1}`.padStart(2, "0");
-	const day = `${now.getDate()}`.padStart(2, "0");
+	return new Date().toLocaleDateString("en-CA", {
+		timeZone: "Europe/Moscow",
+	});
+}
 
-	return `${now.getFullYear()}-${month}-${day}`;
+// Сдвиг даты YYYY-MM-DD на days дней
+export function shiftDateString(date: string, days: number): string {
+	const value = new Date(`${date}T00:00:00Z`);
+	value.setUTCDate(value.getUTCDate() + days);
+
+	return value.toISOString().slice(0, 10);
 }
 
 const isEmptyHtml = (value: string): boolean => {

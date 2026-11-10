@@ -15,16 +15,5 @@ export const savePostCover = async (base64: string | null): Promise<string> => {
 		.webp({ quality: 88 })
 		.toBuffer();
 
-	const filename = await storeFileLocally(
-		{
-			name: "cover.webp",
-			content: `data:image/webp;base64,${buffer.toString("base64")}`,
-			size: "",
-			type: "image/webp",
-			lastModified: "",
-		},
-		16,
-	);
-
-	return `${UPLOADS_PUBLIC_PATH}/${filename}`;
+	return storeUpload(buffer, ".webp");
 };

@@ -1,7 +1,7 @@
 // Ручной запуск того же сценария, что и субботний крон
 export default defineEventHandler(async () => {
 	try {
-		return await generateWeeklyPost("manual");
+		return await generateWeeklyPost();
 	} catch (error) {
 		console.error("[weekly-post] ручная генерация не удалась", error);
 
