@@ -54,9 +54,6 @@ export default defineNuxtConfig({
 			bucket: "",
 			publicUrl: r2PublicUrl,
 		},
-		public: {
-			yandexMetrikaId: "",
-		},
 	},
 
 	// Modules

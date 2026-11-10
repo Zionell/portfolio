@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { IProjectDetail } from "#shared/types/project.types";
-import ProjectDossier from "~/components/projects/detail/ProjectDossier.vue";
+import ProjectDetail from "~/components/projects/detail/ProjectDetail.vue";
 import { api } from "~/assets/data/api.ts";
 
 const route = useRoute();
@@ -28,5 +28,5 @@ useSeoMeta({
 </script>
 
 <template>
-	<ProjectDossier v-if="project" :project="project" />
+	<ProjectDetail v-if="project" :project="project" />
 </template>

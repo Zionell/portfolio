@@ -8,18 +8,20 @@ export default defineEventHandler(async (event) => {
 
 	// Блоки контента живут отдельной таблицей, связь опциональная —
 	// каскада нет, чистим руками
-	const [, post] = await notFoundIfMissing(prisma.$transaction([
-		prisma.postContent.deleteMany({
-			where: {
-				postsId: id,
-			},
-		}),
-		prisma.posts.delete({
-			where: {
-				id,
-			},
-		}),
-	]));
+	const [, post] = await notFoundIfMissing(
+		prisma.$transaction([
+			prisma.postContent.deleteMany({
+				where: {
+					postsId: id,
+				},
+			}),
+			prisma.posts.delete({
+				where: {
+					id,
+				},
+			}),
+		]),
+	);
 
 	if (current) {
 		await deleteUploads([

@@ -21,19 +21,6 @@ const { data } = await useFetch<ISettings>(api.settings);
 
 const seoContent = data.value?.seo?.content?.[0];
 
-// без JS Метрика считает заход пикселем; сам счётчик грузит плагин.
-// В dev, как и плагин, не подключаем
-const metrikaId = Number(useRuntimeConfig().public.yandexMetrikaId);
-const metrikaNoScript =
-	metrikaId && !import.meta.dev
-		? [
-				{
-					innerHTML: `<div><img src="https://mc.yandex.ru/watch/${metrikaId}" style="position:absolute;left:-9999px" alt="" /></div>`,
-					tagPosition: "bodyClose" as const,
-				},
-			]
-		: [];
-
 if (data.value?.seo && seoContent) {
 	seo.value = {
 		...data.value.seo,
@@ -61,7 +48,7 @@ useHead({
 		...faviconsLinks,
 	],
 	script: data.value?.scripts || [],
-	noscript: [...(data.value?.noScripts || []), ...metrikaNoScript],
+	noscript: data.value?.noScripts || [],
 });
 
 useSeoMeta({

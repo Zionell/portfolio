@@ -1,22 +1,42 @@
 <script setup lang="ts">
-/**
- * Вариант 1 — «Досье».
- * Липкая колонка со сводкой слева, содержательный поток справа.
- * Блоки идут строками с крупным номером и волосяной линией, без карточек —
- * страница читается как техническая спецификация.
- */
 import type { IProjectDetail } from "#shared/types/project.types";
 
 const props = defineProps<{
 	project: IProjectDetail;
 }>();
 
-const project = computed(() => props.project);
-const { links, counter } = useProjectDetail(project);
+// у живой ссылки подписи в базе нет — берём хост. Полный адрес с путём и
+// query переносится на вторую строку и утаскивает за собой стрелку
+const hostOf = (url: string): string => {
+	try {
+		return new URL(url).host.replace(/^www\./, "");
+	} catch {
+		return url.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+	}
+};
+
+// ссылка на живой сайт хранится отдельным полем — показываем её
+// первой, дальше идут произвольные ресурсы из админки
+const links = computed(() => {
+	const list = props.project.links ?? [];
+
+	if (!props.project.link) return list;
+
+	return [
+		{
+			id: "live",
+			label: hostOf(props.project.link),
+			url: props.project.link,
+		},
+		...list,
+	];
+});
+
+const counter = (index: number): string => String(index + 1).padStart(2, "0");
 </script>
 
 <template>
-	<main :class="[$style.ProjectDossier, 'container']">
+	<main :class="[$style.ProjectDetail, 'container']">
 		<header :class="$style.topbar">
 			<NuxtLink :class="$style.back" to="/projects">
 				<span aria-hidden="true">←</span>
@@ -43,7 +63,6 @@ const { links, counter } = useProjectDetail(project);
 						<span aria-hidden="true">↗</span>
 					</a>
 				</div>
-
 
 				<div v-if="project.stack.length" :class="$style.railBlock">
 					<p :class="$style.railTitle">{{ $t("project.stack") }}</p>
@@ -106,7 +125,7 @@ const { links, counter } = useProjectDetail(project);
 </template>
 
 <style lang="scss" module>
-.ProjectDossier {
+.ProjectDetail {
 	display: flex;
 	flex-direction: column;
 	gap: 4.8rem;
@@ -202,7 +221,6 @@ const { links, counter } = useProjectDetail(project);
 
 	@include link-sweep($gray6, $accent);
 }
-
 
 .stack {
 	font-size: 1.3rem;

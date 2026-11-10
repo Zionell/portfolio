@@ -6,8 +6,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
 	const { loggedIn, fetch } = useUserSession();
 
-	// перечитываем сессию на каждом переходе: она могла истечь или быть
-	// закрыта из соседней вкладки, а состояние на клиенте об этом не знает
 	await fetch();
 
 	if (isAdmin && !loggedIn.value) {
