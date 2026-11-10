@@ -66,7 +66,10 @@ onMounted(() => {
 						{{ item.position }}
 					</h3>
 					<p v-if="item.company" :class="$style.meta">
-						{{ item.company }} · {{ period(item) }}
+						{{ item.company }}
+					</p>
+					<p v-if="period(item)" :class="$style.meta">
+						{{ period(item) }}
 					</p>
 				</div>
 

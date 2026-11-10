@@ -1,6 +1,8 @@
 export default defineEventHandler(async (event) => {
 	const body = await readBody<{ email?: string; password?: string }>(event);
-	const { adminPassword } = useRuntimeConfig(event);
+	const config = useRuntimeConfig(event);
+	const { adminPassword } = config;
+	const adminEmails = parseAdminEmails(config.adminEmails);
 
 	const email = normalizeEmail(body?.email);
 	const password = typeof body?.password === "string" ? body.password : "";
@@ -12,9 +14,14 @@ export default defineEventHandler(async (event) => {
 		});
 	}
 
-	if (!isAllowedEmail(email) || !safeEqual(password, adminPassword)) {
-		console.warn(`[auth] неудачный вход с ${getClientIp(event)}`);
+	if (!adminEmails.length) {
+		throw createError({
+			statusCode: 500,
+			statusMessage: "NUXT_ADMIN_EMAILS is not set",
+		});
+	}
 
+	if (!adminEmails.includes(email) || !safeEqual(password, adminPassword)) {
 		await new Promise((resolve) => setTimeout(resolve, 400));
 
 		throw createError({

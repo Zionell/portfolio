@@ -13,12 +13,6 @@ if (error.value) {
 		statusText: "Page Not Found",
 	});
 }
-
-onMounted(async () => {
-	await $fetch(`${api.blog}/${slug.value}`, {
-		method: "PATCH",
-	});
-});
 </script>
 
 <template>
@@ -187,8 +181,6 @@ onMounted(async () => {
 }
 
 .text {
-	// grid-item с min-width: auto растягивается под самую длинную строку в pre,
-	// и overflow-x на самом pre не срабатывает — страница едет вбок на мобильных
 	min-width: 0;
 	font-size: 1.6rem;
 	line-height: 1.8;
@@ -251,8 +243,6 @@ onMounted(async () => {
 		color: $gray6;
 	}
 
-	// Quill при сохранении переписывает pre в контейнер из div'ов,
-	// поэтому оба варианта разметки должны выглядеть одинаково
 	pre,
 	:global(.ql-code-block-container) {
 		margin-bottom: 1.6rem;
@@ -265,7 +255,6 @@ onMounted(async () => {
 		font-size: 1.4rem;
 	}
 
-	// каждая строка кода — отдельный div, без white-space отступы схлопнутся
 	:global(.ql-code-block) {
 		white-space: pre;
 	}

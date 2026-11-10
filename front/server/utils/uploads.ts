@@ -1,8 +1,7 @@
+import { randomBytes } from "node:crypto";
 import { extname } from "node:path";
 
-// Всё, что грузится из админки, лежит в fileStorage.mount (storage/uploads,
-// вне public), а наружу отдаётся под этим префиксом
-export const UPLOADS_PUBLIC_PATH = "/uploads";
+// Всё, что грузится из админки, лежит в Cloudflare R2 (см. utils/r2.ts)
 
 export const MIME_BY_EXT: Record<string, string> = {
 	".jpg": "image/jpeg",
@@ -19,23 +18,34 @@ export const resolveUploadExtension = (filename?: string): string | null => {
 	return ext in MIME_BY_EXT ? ext : null;
 };
 
+// Имя генерируем сами: клиентскому имени доверять нельзя, а случайное
+// имя позволяет кешировать файл навсегда
+export const storeUpload = (buffer: Buffer, ext: string): Promise<string> => {
+	const name = `${randomBytes(12).toString("base64url")}${ext}`;
+
+	return putUpload(name, buffer, MIME_BY_EXT[ext]!);
+};
+
 type MaybeUrl = string | null | undefined;
 
 // Удаляем только свои загрузки: в полях картинок бывают и ссылки на
 // public/images, и внешние адреса
 export const deleteUploads = async (urls: MaybeUrl[]) => {
-	const prefix = `${UPLOADS_PUBLIC_PATH}/`;
+	const prefix = uploadsPublicBase();
 
 	for (const url of new Set(urls)) {
 		if (!url?.startsWith(prefix)) continue;
 
+		const name = url.slice(prefix.length);
+
+		// только плоские имена — никаких путей в чужие ключи бакета
+		if (!name || name.includes("/")) continue;
+
 		try {
-			await deleteFile(url.slice(prefix.length));
+			await deleteUploadObject(name);
 		} catch (error) {
-			// запись в БД уже сохранена, из-за мусора на диске её не откатываем
-			if ((error as NodeJS.ErrnoException)?.code !== "ENOENT") {
-				console.error("[uploads] не удалось удалить", url, error);
-			}
+			// запись в БД уже сохранена, из-за мусора в бакете её не откатываем
+			console.error("[uploads] не удалось удалить", url, error);
 		}
 	}
 };

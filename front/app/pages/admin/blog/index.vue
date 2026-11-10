@@ -166,13 +166,6 @@ const handleAddNew = (skeletonId?: string | null) => {
 									</div>
 								</template>
 							</PrimeColumn>
-							<PrimeColumn header="Views">
-								<template #body="{ data }">
-									<div :class="$style.tableColumn">
-										{{ data.views }}
-									</div>
-								</template>
-							</PrimeColumn>
 							<PrimeColumn header="Actions">
 								<template #body="{ data }">
 									<div :class="$style.actions">

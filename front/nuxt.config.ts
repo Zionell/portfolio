@@ -4,8 +4,7 @@ import Lara from "@primeuix/themes/lara";
 
 const rootDir = fileURLToPath(new URL(".", import.meta.url));
 
-const storageRoot = join(rootDir, "storage");
-const storageDir = join(storageRoot, "uploads");
+const r2PublicUrl = process.env.NUXT_R2_PUBLIC_URL || "";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -22,6 +21,10 @@ const yandexMetrika = {
 	http: ["https://mc.yandex.ru", "https://mc.yandex.com"],
 	ws: ["wss://mc.yandex.ru", "wss://mc.yandex.com"],
 };
+
+const videoEmbeds = [
+	"https://www.youtube.com",
+];
 
 // статику и картинки лимитом не считаем: одна страница тянет десятки файлов
 const noRateLimit = { security: { rateLimiter: false as const } };
@@ -42,9 +45,16 @@ export default defineNuxtConfig({
 			},
 		},
 		adminPassword: "",
+		adminEmails: "",
 		skeletonApiToken: "",
+		r2: {
+			accountId: "",
+			accessKeyId: "",
+			secretAccessKey: "",
+			bucket: "",
+			publicUrl: r2PublicUrl,
+		},
 		public: {
-			// NUXT_PUBLIC_YANDEX_METRIKA_ID, пусто — Метрика не грузится
 			yandexMetrikaId: "",
 		},
 	},
@@ -56,26 +66,17 @@ export default defineNuxtConfig({
 		"@nuxtjs/device",
 		"@nuxtjs/i18n",
 		"@primevue/nuxt-module",
-		"nuxt-file-storage",
 		"nuxt-auth-utils",
 		"nuxt-security",
 	],
-
-	fileStorage: {
-		mount: storageDir,
-	},
 
 	// Security
 	security: {
 		nonce: true,
 
-		contentSecurityPolicyReportOnly: true,
-
 		headers: {
 			contentSecurityPolicy: {
 				"default-src": ["'self'"],
-				// nonce ставится на все скрипты из useHead, включая скрипты из админки;
-				// strict-dynamic доверяет тому, что они подгрузят сами
 				"script-src": [
 					"'self'",
 					"'nonce-{{nonce}}'",
@@ -83,27 +84,22 @@ export default defineNuxtConfig({
 					"https:",
 				],
 				"script-src-attr": ["'none'"],
-				// PrimeVue и Quill вставляют стили в рантайме, SSR рендерит style=""
 				"style-src": ["'self'", "'unsafe-inline'"],
-				"img-src": ["'self'", "data:", "blob:", ...yandexMetrika.http],
+				"img-src": ["'self'", "data:", "blob:", "https:"],
 				"font-src": ["'self'", "data:"],
 				"connect-src": [
 					"'self'",
 					...yandexMetrika.http,
 					...yandexMetrika.ws,
 				],
-				// вебвизор Метрики открывает свой iframe
-				"frame-src": ["'self'", ...yandexMetrika.http],
+				"frame-src": ["'self'", ...yandexMetrika.http, ...videoEmbeds],
 				"object-src": ["'none'"],
 				"base-uri": ["'none'"],
 				"form-action": ["'self'"],
 				"frame-ancestors": ["'self'"],
-				// весь контент со своего origin, а с TLS_MODE=off апгрейд сломает сайт
 				"upgrade-insecure-requests": false,
 			},
-			// require-corp/credentialless режет внешние ресурсы без CORP-заголовка
 			crossOriginEmbedderPolicy: false,
-			// эти три отдаёт nginx для всех ответов, включая статику
 			xContentTypeOptions: false,
 			xFrameOptions: false,
 			referrerPolicy: false,
@@ -112,24 +108,17 @@ export default defineNuxtConfig({
 		rateLimiter: {
 			tokensPerInterval: 300,
 			interval: 5 * 60 * 1000,
-			// nginx перезаписывает X-Real-IP адресом клиента; первый элемент
-			// X-Forwarded-For, который берёт модуль по умолчанию, подделывается
 			ipHeader: isDev ? undefined : "x-real-ip",
 		},
-		// лимит 8MB сломает загрузку картинок, nginx пускает до 30M
 		requestSizeLimiter: false,
-		// HTML из админки (посты, about, скрипты) чистится на сохранении сам
 		xssValidator: false,
-		// иначе из прод-сборки вырезаются console.* — пропадут логи сервера
 		removeLoggers: false,
 	},
 
 	routeRules: {
 		"/_nuxt/**": noRateLimit,
 		"/_ipx/**": noRateLimit,
-		"/uploads/**": noRateLimit,
 
-		// подбор пароля: 10 попыток за 15 минут с одного IP
 		"/api/v1/auth/login": {
 			security: {
 				rateLimiter: {
@@ -193,12 +182,11 @@ export default defineNuxtConfig({
 	image: {
 		screens: { ...breakpoints, desktop: 1920 },
 
+		domains: r2PublicUrl ? [r2PublicUrl] : [],
+
 		ipx: {
 			fs: {
-				dir: [
-					join(rootDir, isDev ? "public" : ".output/public"),
-					storageRoot,
-				],
+				dir: join(rootDir, isDev ? "public" : ".output/public"),
 			},
 		},
 
@@ -211,6 +199,12 @@ export default defineNuxtConfig({
 			},
 		},
 	}, // Image end
+
+	nitro: {
+		experimental: {
+			tasks: true,
+		},
+	},
 
 	css: ["~/assets/style/style.scss"],
 

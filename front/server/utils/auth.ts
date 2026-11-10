@@ -1,13 +1,15 @@
 import { timingSafeEqual } from "node:crypto";
 import type { H3Event } from "h3";
 
-const ADMIN_EMAILS = ["studio.askarov@gmail.com", "askarov.adilhan@gmail.com"];
-
 export const normalizeEmail = (value: unknown): string =>
 	typeof value === "string" ? value.trim().toLowerCase() : "";
 
-export const isAllowedEmail = (email: string): boolean =>
-	ADMIN_EMAILS.includes(email);
+// NUXT_ADMIN_EMAILS — адреса через запятую
+export const parseAdminEmails = (value: unknown): string[] =>
+	String(value || "")
+		.split(",")
+		.map(normalizeEmail)
+		.filter(Boolean);
 
 export const safeEqual = (a: string, b: string): boolean => {
 	const left = Buffer.from(a);

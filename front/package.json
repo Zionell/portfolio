@@ -1,7 +1,7 @@
 {
 	"name": "portfolio",
 	"type": "module",
-	"version": "3.2.0",
+	"version": "3.3.0",
 	"private": true,
 	"engines": {
 		"node": ">=26"
@@ -18,41 +18,40 @@
 		"update": "ncu -u"
 	},
 	"dependencies": {
-		"@nuxt/icon": "^2.5.1",
-		"@nuxt/image": "^2.1.0",
+		"@aws-sdk/client-s3": "^3.1165.0",
+		"@nuxt/icon": "^2.6.2",
+		"@nuxt/image": "^2.2.1",
 		"@nuxtjs/device": "^4.0.0",
 		"@nuxtjs/i18n": "^10.6.0",
 		"@primeuix/themes": "^2.0.3",
 		"@prisma/adapter-pg": "7.10",
-		"@prisma/client": "^7.10.0",
+		"@prisma/client": "^7.10.1",
 		"@vueuse/core": "^15.0.0",
-		"chart.js": "^4.5.1",
-		"croner": "^10.0.1",
-		"gsap": "^3.15.0",
-		"nuxt": "4.5.2",
-		"nuxt-auth-utils": "^0.5.30",
-		"nuxt-security": "^2.6.0",
+		"croner": "^11.0.0",
+		"gsap": "^3.15.1",
+		"nuxt": "4.6.4",
+		"nuxt-auth-utils": "^0.6.2",
+		"nuxt-security": "^2.7.0",
 		"ogl": "^1.0.11",
-		"openai": "^7.23.0",
+		"openai": "^7.53.0",
 		"pg": "^8.23.1",
 		"primeicons": "^7.0.0",
 		"primevue": "^4.5.5",
 		"quill": "^2.0.3",
-		"sharp": "^0.35.4",
-		"vue": "^3.5.43",
-		"xss": "^1.0.15"
+		"sharp": "^0.35.5",
+		"vue": "^3.5.45",
+		"xss": "^1.0.17"
 	},
 	"devDependencies": {
 		"@primevue/nuxt-module": "^4.5.5",
-		"@types/node": "^26.6.4",
+		"@types/node": "^26.6.6",
 		"@types/pg": "^8.23.1",
-		"dotenv": "^18.0.5",
-		"npm-check-updates": "^23.1.0",
-		"nuxt-file-storage": "^0.3.3",
-		"prettier": "^3.9.9",
+		"dotenv": "^18.0.10",
+		"npm-check-updates": "^23.1.1",
+		"prettier": "^3.9.10",
 		"prisma": "7.10",
-		"sass": "^1.105.0",
+		"sass": "^1.108.1",
 		"typescript": "^6.0.3",
-		"vue-tsc": "^3.3.11"
+		"vue-tsc": "^3.3.14"
 	}
 }

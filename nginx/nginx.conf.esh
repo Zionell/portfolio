@@ -22,7 +22,8 @@ server {
     server_name <%= $SITE_HOST %>;
 
     <% if [ "$TLS_MODE" != "off" ]; then -%>
-        listen 443 ssl http2;
+        listen 443 ssl;
+        http2 on;
         include ssl_params;
     <% else -%>
         listen 80;
@@ -39,7 +40,6 @@ server {
     gzip_disable "msie6";
     gzip_min_length 1000;
     gzip_types text/plain text/css application/json application/x-javascript text/xml application/xml application/xml+rss text/javascript application/javascript;
-    http2_push_preload on;
     client_max_body_size 5M;
     merge_slashes off;
 
@@ -50,17 +50,12 @@ server {
     error_page 497 https://$host:$server_port$request_uri;
 
     location /api/v1/upload {
-        client_max_body_size 20M;
+        client_max_body_size 30M;
         include frontend;
     }
 
     location /admin {
         include frontend;
-    }
-
-    location /static/ {
-        alias /app/www/static/;
-        expires 365d;
     }
 
     location /.well-known/acme-challenge/ {
