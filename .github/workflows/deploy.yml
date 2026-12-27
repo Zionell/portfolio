@@ -1,0 +1,41 @@
+name: Build and Push Nuxt
+
+on:
+    push:
+        branches:
+            - main
+
+    workflow_dispatch:
+
+env:
+    IMAGE_NAME: portfolio
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+
+        steps:
+            -   name: Checkout
+                uses: actions/checkout@v4
+
+            -   name: Login to Docker Hub
+                uses: docker/login-action@v4
+                with:
+                    username: ${{ secrets.DOCKERHUB_USERNAME }}
+                    password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+            -   name: Setup Docker Buildx
+                uses: docker/setup-buildx-action@v4
+
+            -   name: Build and Push
+                uses: docker/build-push-action@v7
+                with:
+                    context: ./front
+                    push: true
+                    tags: |
+                        askarov1996/portfolio:latest
+                        askarov1996/portfolio:${{ github.sha }}
+                    build-args: |
+                        NUXT_R2_PUBLIC_URL=${{ secrets.NUXT_R2_PUBLIC_URL }}
+                    cache-from: type=gha
+                    cache-to: type=gha,mode=max
