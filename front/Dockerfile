@@ -14,7 +14,9 @@ ENV NUXT_R2_PUBLIC_URL=${NUXT_R2_PUBLIC_URL}
 
 # prisma.config.ts требует DATABASE_URL, а .env в образ не попадает.
 # generate к базе не подключается, поэтому хватает заглушки на один шаг
-RUN DATABASE_URL=postgresql://build:build@localhost:5432/build npm run prisma-generate
+ENV DATABASE_URL="postgresql://user:pass@localhost:5432/db"
+
+RUN npm run prisma-generate
 
 RUN npm run build
 
