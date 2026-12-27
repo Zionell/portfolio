@@ -58,6 +58,10 @@ onMounted(() => {
 				:class="$style.photo"
 				:src="props.content.image"
 				alt="Portfolio picture"
+				format="webp"
+				quality="75"
+				sizes="tablet:100vw 640px"
+				loading="lazy"
 				placeholder
 			/>
 		</div>

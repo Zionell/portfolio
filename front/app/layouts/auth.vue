@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import "primeicons/primeicons.css";
+
 useHead({
 	meta: [
 		{ charset: "utf-8" },

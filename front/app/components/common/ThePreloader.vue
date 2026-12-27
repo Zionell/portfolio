@@ -9,9 +9,8 @@ const FALLBACK_DURATION = 7000;
 const EASING = 0.15;
 
 const WEIGHTS = {
-	hydration: 35,
-	fonts: 20,
-	load: 45,
+	hydration: 60,
+	fonts: 40,
 };
 
 const isVisible = ref(true);
@@ -30,14 +29,12 @@ const columnsRef = useTemplateRef<HTMLElement[]>("columnsRef");
 const phases = reactive({
 	hydration: 0,
 	fonts: 0,
-	load: 0,
 });
 
 const target = computed(
 	() =>
 		phases.hydration * WEIGHTS.hydration +
-		phases.fonts * WEIGHTS.fonts +
-		phases.load * WEIGHTS.load,
+		phases.fonts * WEIGHTS.fonts,
 );
 
 const progress = computed(() => Math.round(state.value));
@@ -134,10 +131,6 @@ const onHydrated = () => {
 	phases.hydration = 1;
 };
 
-const onLoad = () => {
-	phases.load = 1;
-};
-
 const complete = () => {
 	if (isFinished) return;
 
@@ -149,7 +142,6 @@ const complete = () => {
 const forceComplete = () => {
 	phases.hydration = 1;
 	phases.fonts = 1;
-	phases.load = 1;
 };
 
 const tick = () => {
@@ -167,7 +159,6 @@ const tick = () => {
 
 const teardown = () => {
 	$gsap.ticker.remove(tick);
-	window.removeEventListener("load", onLoad);
 	window.clearTimeout(fallbackId);
 };
 
@@ -193,12 +184,6 @@ onMounted(() => {
 	document.fonts.ready.then(() => {
 		phases.fonts = 1;
 	});
-
-	if (document.readyState === "complete") {
-		onLoad();
-	} else {
-		window.addEventListener("load", onLoad, { once: true });
-	}
 
 	fallbackId = window.setTimeout(forceComplete, FALLBACK_DURATION);
 

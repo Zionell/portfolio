@@ -1,6 +1,5 @@
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import Lara from "@primeuix/themes/lara";
 
 const rootDir = fileURLToPath(new URL(".", import.meta.url));
 
@@ -80,7 +79,10 @@ export default defineNuxtConfig({
 					"'strict-dynamic'",
 					"https:",
 				],
-				"script-src-attr": ["'none'"],
+				"script-src-attr": [
+					"'unsafe-hashes'",
+					"'sha256-bwK6T5wZVTANitXbrTsel7kl/PyCjCd/Dq5Qoz3imjM='",
+				],
 				"style-src": ["'self'", "'unsafe-inline'"],
 				"img-src": ["'self'", "data:", "blob:", "https:"],
 				"font-src": ["'self'", "data:"],
@@ -132,10 +134,12 @@ export default defineNuxtConfig({
 		components: {
 			prefix: "Prime",
 		},
-		options: {
-			theme: {
-				preset: Lara,
-			},
+		// тему импортируем модулем, а не через options.theme: иначе весь пресет
+		// сериализуется в runtimeConfig.public и попадает в HTML каждой
+		// страницы (~130 КБ window.__NUXT__.config)
+		importTheme: {
+			as: "PrimeTheme",
+			from: join(rootDir, "app/assets/data/primevue-theme.ts"),
 		},
 	},
 
@@ -198,6 +202,7 @@ export default defineNuxtConfig({
 	}, // Image end
 
 	nitro: {
+		compressPublicAssets: true,
 		experimental: {
 			tasks: true,
 		},

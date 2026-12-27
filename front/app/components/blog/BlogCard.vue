@@ -39,6 +39,9 @@ const formattedDate = computed(() => {
 				:class="$style.coverImg"
 				:src="props.post?.cover || '/images/default.png'"
 				:alt="post.title"
+				format="webp"
+				quality="75"
+				sizes="mobile:100vw tablet:50vw 33vw"
 				loading="lazy"
 				placeholder
 			/>

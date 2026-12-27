@@ -78,6 +78,9 @@ const linkLabel = computed((): string => {
 			:class="$style.coverImg"
 			:src="project.image"
 			:alt="project.name"
+			format="webp"
+			quality="75"
+			sizes="mobile:100vw tablet:50vw 33vw"
 			loading="lazy"
 			placeholder
 		/>

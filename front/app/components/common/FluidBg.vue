@@ -376,8 +376,10 @@ const initStrands = () => {
 	};
 };
 
+const { whenReady } = usePreloader();
+
 onMounted(() => {
-	initStrands();
+	whenReady(initStrands);
 });
 
 onUnmounted(() => {
